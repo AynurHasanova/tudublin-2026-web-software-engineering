@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wireframe – Register Page</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 30px; color: #222; }
+    .page { background: #fff; border: 2px solid #333; max-width: 900px; margin: 0 auto; }
+    .wf-title { background: #333; color: #fff; padding: 8px 16px; font-size: 13px; letter-spacing: 1px; }
+    .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #333; padding: 14px 20px; background: #e8e8e8; }
+    .logo-box { width: 90px; height: 55px; border: 2px solid #333; background: #ccc; }
+    .logo-box svg { width: 100%; height: 100%; }
+    .nav-box { display: flex; gap: 10px; }
+    .nav-item { border: 2px solid #333; padding: 6px 14px; background: #ddd; font-size: 12px; font-weight: bold; }
+    .nav-item.active { background: #333; color: #fff; }
+    .main { padding: 40px 20px; display: flex; justify-content: center; }
+    .form-card { border: 2px dashed #555; padding: 30px; width: 400px; background: #fafafa; }
+    .form-card h2 { font-size: 16px; margin-bottom: 20px; text-align: center; border-bottom: 1px solid #ccc; padding-bottom: 10px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 11px; margin-bottom: 4px; color: #555; font-weight: bold; }
+    .field .input-box { width: 100%; height: 32px; border: 2px solid #999; background: #fff; display: flex; align-items: center; padding: 0 8px; font-size: 11px; color: #aaa; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn { width: 100%; height: 36px; background: #333; color: #fff; border: 2px solid #333; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; margin-top: 20px; }
+    .link-row { text-align: center; margin-top: 14px; font-size: 11px; color: #555; }
+    .link-row a { color: #333; font-weight: bold; }
+    .footer { border-top: 2px solid #333; background: #e8e8e8; padding: 10px 20px; text-align: center; font-size: 11px; color: #555; }
+    .annotation { font-size: 10px; color: #1a6bc4; font-style: italic; margin-top: 3px; }
+    .ann-block { font-size: 10px; color: #1a6bc4; font-style: italic; margin-top: 6px; border-left: 2px solid #1a6bc4; padding-left: 6px; }
+    .legend { max-width: 900px; margin: 16px auto 0; background: #fff; border: 1px solid #ccc; padding: 12px 20px; }
+    .legend h3 { font-size: 12px; margin-bottom: 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    .legend ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
+    .legend li { font-size: 11px; }
+    .legend li span { color: #1a6bc4; font-style: italic; }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <div class="wf-title">WIREFRAME — Page 2 of 4: Register</div>
+
+    <!-- HEADER -->
+    <div class="header">
+      <div>
+        <div class="logo-box">
+          <svg viewBox="0 0 90 55" xmlns="http://www.w3.org/2000/svg">
+            <rect width="90" height="55" fill="#ccc" stroke="#333" stroke-width="2"/>
+            <line x1="0" y1="0" x2="90" y2="55" stroke="#999" stroke-width="1.5"/>
+            <line x1="90" y1="0" x2="0" y2="55" stroke="#999" stroke-width="1.5"/>
+            <text x="45" y="30" text-anchor="middle" font-size="9" fill="#555">LOGO</text>
+          </svg>
+        </div>
+        <div class="annotation">&lt;img&gt; — company logo</div>
+      </div>
+      <div>
+        <div class="nav-box">
+          <div class="nav-item">Login</div>
+          <div class="nav-item active">Register</div>
+        </div>
+        <div class="annotation">Material UI AppBar + Toolbar + Button</div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div>
+        <div class="form-card">
+          <h2>Create an Account</h2>
+
+          <div class="field">
+            <label>FULL NAME</label>
+            <div class="input-box">John Smith</div>
+            <div class="annotation">Material UI TextField — type="text", required</div>
+          </div>
+
+          <div class="field">
+            <label>EMAIL ADDRESS</label>
+            <div class="input-box">john@example.com</div>
+            <div class="annotation">Material UI TextField — type="email", Yup email validation</div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>PASSWORD</label>
+              <div class="input-box" style="letter-spacing:3px; color:#333;">••••••••</div>
+              <div class="annotation">type="password", min 6 chars</div>
+            </div>
+            <div class="field">
+              <label>CONFIRM PASSWORD</label>
+              <div class="input-box" style="letter-spacing:3px; color:#333;">••••••••</div>
+              <div class="annotation">Yup .oneOf() match check</div>
+            </div>
+          </div>
+
+          <div class="btn">CREATE ACCOUNT</div>
+          <div class="annotation">Formik handleSubmit → POST /api/auth/register</div>
+          <div class="annotation">On success: auto-login + redirect to /dashboard</div>
+          <div class="annotation">Role assigned as "customer" by default in DB</div>
+
+          <div class="link-row">
+            Already have an account? <a href="#">Sign in</a>
+          </div>
+          <div class="annotation">Next.js &lt;Link href="/login"&gt;</div>
+        </div>
+        <div class="ann-block">
+          Validation: Formik + Yup schema (name required, email format, password match)<br>
+          Error display: Material UI &lt;Alert severity="error"&gt; below form<br>
+          DB write: INSERT INTO users (name, email, password_hash, role) VALUES (...)<br>
+          Password: bcrypt hashed before storage
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      &copy; QuickBites Sandwich Delivery
+      <div class="annotation">Shared Next.js layout component</div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <h3>Component Legend — Register Page</h3>
+    <ul>
+      <li>Logo: <span>&lt;img&gt; tag inside Material UI AppBar</span></li>
+      <li>Navbar: <span>Material UI AppBar + Toolbar</span></li>
+      <li>Form: <span>Formik &lt;Form&gt; with Yup validationSchema</span></li>
+      <li>Text inputs: <span>Material UI TextField (name, email, password)</span></li>
+      <li>Password confirm: <span>Yup .oneOf([Yup.ref('password')])</span></li>
+      <li>Submit: <span>Material UI Button variant="contained"</span></li>
+      <li>Error messages: <span>Formik errors + Material UI Alert</span></li>
+      <li>DB: <span>POST /api/auth/register → INSERT into users table</span></li>
+    </ul>
+  </div>
+
+</body>
+</html>
