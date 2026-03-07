@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wireframe – Customer Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 30px; color: #222; }
+    .page { background: #fff; border: 2px solid #333; max-width: 1000px; margin: 0 auto; }
+    .wf-title { background: #333; color: #fff; padding: 8px 16px; font-size: 13px; letter-spacing: 1px; }
+
+    /* Header */
+    .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #333; padding: 14px 20px; background: #e8e8e8; }
+    .logo-box { width: 90px; height: 55px; border: 2px solid #333; background: #ccc; }
+    .logo-box svg { width: 100%; height: 100%; }
+    .nav-box { display: flex; gap: 10px; align-items: center; }
+    .nav-item { border: 2px solid #333; padding: 6px 14px; background: #ddd; font-size: 12px; font-weight: bold; }
+    .nav-item.logout { background: #999; color: #fff; }
+    .cart-badge { background: #333; color: #fff; font-size: 11px; padding: 4px 10px; border: 2px solid #333; }
+    .annotation { font-size: 10px; color: #1a6bc4; font-style: italic; margin-top: 3px; }
+
+    /* Body layout */
+    .body-layout { display: grid; grid-template-columns: 1fr 280px; min-height: 500px; }
+
+    /* Product area */
+    .product-area { border-right: 2px solid #333; padding: 20px; }
+    .product-area h3 { font-size: 14px; border-bottom: 2px solid #333; padding-bottom: 8px; margin-bottom: 16px; }
+    .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .product-card { border: 2px solid #999; padding: 12px; background: #fafafa; }
+    .product-img { width: 100%; height: 60px; background: #ccc; border: 1px solid #bbb; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+    .product-img svg { width: 100%; height: 100%; }
+    .product-name { font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+    .product-price { font-size: 12px; color: #555; margin-bottom: 8px; }
+    .product-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 24px; height: 24px; border: 2px solid #333; background: #ddd; font-size: 14px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+    .qty-display { width: 28px; height: 24px; border: 2px solid #999; background: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+    .add-btn { flex: 1; height: 24px; background: #333; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+    .product-card-ann { font-size: 10px; color: #1a6bc4; font-style: italic; margin-top: 5px; border-top: 1px dashed #ccc; padding-top: 4px; }
+
+    /* Cart sidebar */
+    .cart-sidebar { padding: 20px; background: #f0f0f0; }
+    .cart-sidebar h3 { font-size: 14px; border-bottom: 2px solid #333; padding-bottom: 8px; margin-bottom: 14px; }
+    .cart-item { display: flex; justify-content: space-between; font-size: 11px; padding: 6px 0; border-bottom: 1px solid #ccc; }
+    .cart-item .name { font-weight: bold; }
+    .cart-empty { font-size: 11px; color: #999; font-style: italic; margin-bottom: 14px; }
+    .cart-total { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; padding: 10px 0; border-top: 2px solid #333; margin-top: 10px; }
+    .checkout-btn { width: 100%; height: 36px; background: #333; color: #fff; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; margin-top: 14px; border: 2px solid #333; }
+    .clear-btn { width: 100%; height: 30px; background: #ddd; color: #333; font-size: 11px; display: flex; align-items: center; justify-content: center; margin-top: 8px; border: 2px solid #999; }
+    .ann-block { font-size: 10px; color: #1a6bc4; font-style: italic; margin-top: 6px; border-left: 2px solid #1a6bc4; padding-left: 6px; }
+
+    /* Footer */
+    .footer { border-top: 2px solid #333; background: #e8e8e8; padding: 10px 20px; text-align: center; font-size: 11px; color: #555; }
+
+    /* Legend */
+    .legend { max-width: 1000px; margin: 16px auto 0; background: #fff; border: 1px solid #ccc; padding: 12px 20px; }
+    .legend h3 { font-size: 12px; margin-bottom: 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    .legend ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
+    .legend li { font-size: 11px; }
+    .legend li span { color: #1a6bc4; font-style: italic; }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <div class="wf-title">WIREFRAME — Page 3 of 4: Customer Dashboard</div>
+
+    <!-- HEADER -->
+    <div class="header">
+      <div>
+        <div class="logo-box">
+          <svg viewBox="0 0 90 55" xmlns="http://www.w3.org/2000/svg">
+            <rect width="90" height="55" fill="#ccc" stroke="#333" stroke-width="2"/>
+            <line x1="0" y1="0" x2="90" y2="55" stroke="#999" stroke-width="1.5"/>
+            <line x1="90" y1="0" x2="0" y2="55" stroke="#999" stroke-width="1.5"/>
+            <text x="45" y="30" text-anchor="middle" font-size="9" fill="#555">LOGO</text>
+          </svg>
+        </div>
+        <div class="annotation">&lt;img&gt; — company logo</div>
+      </div>
+      <div>
+        <div class="nav-box">
+          <div class="cart-badge">Cart (3)</div>
+          <div class="nav-item logout">Logout</div>
+        </div>
+        <div class="annotation">Cart count: React useState | Logout: NextAuth signOut()</div>
+      </div>
+    </div>
+
+    <!-- BODY: products + cart sidebar -->
+    <div class="body-layout">
+
+      <!-- PRODUCTS -->
+      <div class="product-area">
+        <h3>Our Menu — Choose Your Lunch</h3>
+        <div class="annotation" style="margin-bottom:12px;">Products fetched from DB via GET /api/products — rendered with Array.map()</div>
+
+        <div class="product-grid">
+
+          <!-- Card template (x5 products) -->
+          <div class="product-card">
+            <div class="product-img">
+              <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="60" fill="#ddd"/>
+                <line x1="0" y1="0" x2="120" y2="60" stroke="#bbb" stroke-width="1"/>
+                <line x1="120" y1="0" x2="0" y2="60" stroke="#bbb" stroke-width="1"/>
+                <text x="60" y="33" text-anchor="middle" font-size="9" fill="#888">Product Image</text>
+              </svg>
+            </div>
+            <div class="product-name">BLT Sandwich</div>
+            <div class="product-price">€5.99</div>
+            <div class="product-controls">
+              <div class="qty-btn">−</div>
+              <div class="qty-display">1</div>
+              <div class="qty-btn">+</div>
+              <div class="add-btn">ADD TO CART</div>
+            </div>
+            <div class="product-card-ann">
+              &lt;Card&gt; component | quantity: useState(1)<br>
+              onClick → addToCart(product, qty)
+            </div>
+          </div>
+
+          <div class="product-card">
+            <div class="product-img">
+              <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="60" fill="#ddd"/>
+                <line x1="0" y1="0" x2="120" y2="60" stroke="#bbb" stroke-width="1"/>
+                <line x1="120" y1="0" x2="0" y2="60" stroke="#bbb" stroke-width="1"/>
+                <text x="60" y="33" text-anchor="middle" font-size="9" fill="#888">Product Image</text>
+              </svg>
+            </div>
+            <div class="product-name">Club Sandwich</div>
+            <div class="product-price">€6.49</div>
+            <div class="product-controls">
+              <div class="qty-btn">−</div>
+              <div class="qty-display">1</div>
+              <div class="qty-btn">+</div>
+              <div class="add-btn">ADD TO CART</div>
+            </div>
+            <div class="product-card-ann">
+              &lt;Card&gt; component | quantity: useState(1)<br>
+              onClick → addToCart(product, qty)
+            </div>
+          </div>
+
+          <div class="product-card">
+            <div class="product-img">
+              <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="60" fill="#ddd"/>
+                <line x1="0" y1="0" x2="120" y2="60" stroke="#bbb" stroke-width="1"/>
+                <line x1="120" y1="0" x2="0" y2="60" stroke="#bbb" stroke-width="1"/>
+                <text x="60" y="33" text-anchor="middle" font-size="9" fill="#888">Product Image</text>
+              </svg>
+            </div>
+            <div class="product-name">Tuna Melt</div>
+            <div class="product-price">€5.49</div>
+            <div class="product-controls">
+              <div class="qty-btn">−</div>
+              <div class="qty-display">1</div>
+              <div class="qty-btn">+</div>
+              <div class="add-btn">ADD TO CART</div>
+            </div>
+            <div class="product-card-ann">
+              &lt;Card&gt; component | quantity: useState(1)<br>
+              onClick → addToCart(product, qty)
+            </div>
+          </div>
+
+          <div class="product-card">
+            <div class="product-img">
+              <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="60" fill="#ddd"/>
+                <line x1="0" y1="0" x2="120" y2="60" stroke="#bbb" stroke-width="1"/>
+                <line x1="120" y1="0" x2="0" y2="60" stroke="#bbb" stroke-width="1"/>
+                <text x="60" y="33" text-anchor="middle" font-size="9" fill="#888">Product Image</text>
+              </svg>
+            </div>
+            <div class="product-name">Chicken Caesar Wrap</div>
+            <div class="product-price">€6.99</div>
+            <div class="product-controls">
+              <div class="qty-btn">−</div>
+              <div class="qty-display">1</div>
+              <div class="qty-btn">+</div>
+              <div class="add-btn">ADD TO CART</div>
+            </div>
+            <div class="product-card-ann">
+              &lt;Card&gt; component | quantity: useState(1)<br>
+              onClick → addToCart(product, qty)
+            </div>
+          </div>
+
+          <div class="product-card">
+            <div class="product-img">
+              <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="60" fill="#ddd"/>
+                <line x1="0" y1="0" x2="120" y2="60" stroke="#bbb" stroke-width="1"/>
+                <line x1="120" y1="0" x2="0" y2="60" stroke="#bbb" stroke-width="1"/>
+                <text x="60" y="33" text-anchor="middle" font-size="9" fill="#888">Product Image</text>
+              </svg>
+            </div>
+            <div class="product-name">Veggie Delight</div>
+            <div class="product-price">€4.99</div>
+            <div class="product-controls">
+              <div class="qty-btn">−</div>
+              <div class="qty-display">1</div>
+              <div class="qty-btn">+</div>
+              <div class="add-btn">ADD TO CART</div>
+            </div>
+            <div class="product-card-ann">
+              &lt;Card&gt; component | quantity: useState(1)<br>
+              onClick → addToCart(product, qty)
+            </div>
+          </div>
+
+        </div>
+        <!-- end product-grid -->
+      </div>
+
+      <!-- CART SIDEBAR -->
+      <div class="cart-sidebar">
+        <h3>Your Cart</h3>
+        <div class="annotation">Cart state managed via React useState / Context API</div>
+
+        <div class="cart-item" style="margin-top:12px;">
+          <span class="name">BLT Sandwich x2</span>
+          <span>€11.98</span>
+        </div>
+        <div class="cart-item">
+          <span class="name">Club Sandwich x1</span>
+          <span>€6.49</span>
+        </div>
+        <div class="annotation">Each item: cart.map() → &lt;div&gt; row</div>
+
+        <div class="cart-total">
+          <span>TOTAL</span>
+          <span>€18.47</span>
+        </div>
+        <div class="annotation">cart.reduce() to sum item totals</div>
+
+        <div class="checkout-btn">CHECKOUT &amp; PAY</div>
+        <div class="annotation">onClick → POST /api/orders (saves order to DB)</div>
+        <div class="annotation">Displays order confirmation &lt;Alert&gt; on success</div>
+
+        <div class="clear-btn">Clear Cart</div>
+        <div class="annotation">onClick → setCart([])</div>
+
+        <div class="ann-block" style="margin-top:16px;">
+          Cart sidebar: Material UI &lt;Paper&gt;<br>
+          Order saved: INSERT INTO orders (user_id, items, total)<br>
+          Items stored as JSON string in DB column
+        </div>
+      </div>
+
+    </div>
+    <!-- end body-layout -->
+
+    <!-- FOOTER -->
+    <div class="footer">
+      &copy; QuickBites Sandwich Delivery
+      <div class="annotation">Shared Next.js layout component</div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <h3>Component Legend — Customer Dashboard</h3>
+    <ul>
+      <li>Product list: <span>GET /api/products → Array.map() over &lt;Card&gt; components</span></li>
+      <li>Product card: <span>Material UI Card + CardContent + CardActions</span></li>
+      <li>Quantity control: <span>React useState per card, +/- buttons</span></li>
+      <li>Add to cart: <span>onClick → updates cart state (useState / Context)</span></li>
+      <li>Cart sidebar: <span>Material UI Paper, cart.map() for items</span></li>
+      <li>Order total: <span>cart.reduce((sum, item) => sum + item.price * item.qty, 0)</span></li>
+      <li>Checkout: <span>POST /api/orders → INSERT into orders table</span></li>
+      <li>Success message: <span>Material UI Alert severity="success"</span></li>
+    </ul>
+  </div>
+
+</body>
+</html>
