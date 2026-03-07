@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wireframe – Manager Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 30px; color: #222; }
+    .page { background: #fff; border: 2px solid #333; max-width: 1000px; margin: 0 auto; }
+    .wf-title { background: #333; color: #fff; padding: 8px 16px; font-size: 13px; letter-spacing: 1px; }
+
+    /* Header */
+    .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #333; padding: 14px 20px; background: #e8e8e8; }
+    .logo-box { width: 90px; height: 55px; border: 2px solid #333; background: #ccc; }
+    .logo-box svg { width: 100%; height: 100%; }
+    .nav-box { display: flex; gap: 10px; align-items: center; }
+    .nav-item { border: 2px solid #333; padding: 6px 14px; background: #ddd; font-size: 12px; font-weight: bold; }
+    .nav-item.active { background: #333; color: #fff; }
+    .nav-item.logout { background: #999; color: #fff; }
+    .annotation { font-size: 10px; color: #1a6bc4; font-style: italic; margin-top: 3px; }
+
+    /* Main */
+    .main { padding: 24px 20px; }
+
+    /* Stats row */
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .stat-card { border: 2px solid #333; padding: 16px; background: #f0f0f0; text-align: center; }
+    .stat-card .stat-label { font-size: 11px; color: #555; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+    .stat-card .stat-value { font-size: 24px; font-weight: bold; color: #222; }
+    .stat-card .annotation { text-align: left; }
+
+    /* Table section */
+    .table-section { border: 2px solid #333; }
+    .table-section h3 { font-size: 13px; background: #e8e8e8; padding: 10px 14px; border-bottom: 2px solid #333; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: #ddd; }
+    th { font-size: 11px; padding: 8px 12px; border-bottom: 2px solid #333; border-right: 1px solid #ccc; text-align: left; text-transform: uppercase; }
+    th:last-child { border-right: none; }
+    td { font-size: 11px; padding: 8px 12px; border-bottom: 1px solid #ccc; border-right: 1px solid #ddd; }
+    td:last-child { border-right: none; }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) { background: #f9f9f9; }
+    .table-ann { font-size: 10px; color: #1a6bc4; font-style: italic; background: #f0f7ff; padding: 8px 14px; border-top: 1px dashed #1a6bc4; }
+    .ann-block { font-size: 10px; color: #1a6bc4; font-style: italic; margin-top: 6px; border-left: 2px solid #1a6bc4; padding-left: 6px; }
+
+    /* Footer */
+    .footer { border-top: 2px solid #333; background: #e8e8e8; padding: 10px 20px; text-align: center; font-size: 11px; color: #555; margin-top: 24px; }
+
+    /* Legend */
+    .legend { max-width: 1000px; margin: 16px auto 0; background: #fff; border: 1px solid #ccc; padding: 12px 20px; }
+    .legend h3 { font-size: 12px; margin-bottom: 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    .legend ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
+    .legend li { font-size: 11px; }
+    .legend li span { color: #1a6bc4; font-style: italic; }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <div class="wf-title">WIREFRAME — Page 4 of 4: Manager Dashboard</div>
+
+    <!-- HEADER -->
+    <div class="header">
+      <div>
+        <div class="logo-box">
+          <svg viewBox="0 0 90 55" xmlns="http://www.w3.org/2000/svg">
+            <rect width="90" height="55" fill="#ccc" stroke="#333" stroke-width="2"/>
+            <line x1="0" y1="0" x2="90" y2="55" stroke="#999" stroke-width="1.5"/>
+            <line x1="90" y1="0" x2="0" y2="55" stroke="#999" stroke-width="1.5"/>
+            <text x="45" y="30" text-anchor="middle" font-size="9" fill="#555">LOGO</text>
+          </svg>
+        </div>
+        <div class="annotation">&lt;img&gt; — company logo</div>
+      </div>
+      <div>
+        <div class="nav-box">
+          <div class="nav-item active">Orders</div>
+          <div class="nav-item logout">Logout</div>
+        </div>
+        <div class="annotation">Material UI AppBar + Toolbar | Logout: NextAuth signOut()</div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- STATS CARDS -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-value">24</div>
+          <div class="annotation">SELECT COUNT(*) FROM orders</div>
+          <div class="annotation">Material UI &lt;Card&gt; component</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-value">€312.50</div>
+          <div class="annotation">SELECT SUM(total) FROM orders</div>
+          <div class="annotation">Material UI &lt;Card&gt; component</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg. Order Value</div>
+          <div class="stat-value">€13.02</div>
+          <div class="annotation">totalRevenue / totalOrders (JS calculation)</div>
+          <div class="annotation">Material UI &lt;Card&gt; component</div>
+        </div>
+      </div>
+      <div class="ann-block" style="margin-bottom:20px;">
+        Stats fetched via GET /api/orders/stats — returned as JSON<br>
+        Rendered on page load using React useEffect + fetch()
+      </div>
+
+      <!-- ORDERS TABLE -->
+      <div class="table-section">
+        <h3>All Orders Placed</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer Name</th>
+              <th>Items Ordered</th>
+              <th>Order Total</th>
+              <th>Date &amp; Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>#001</td>
+              <td>John Smith</td>
+              <td>BLT x2, Club x1</td>
+              <td>€18.47</td>
+              <td>07/03/2026 12:14</td>
+            </tr>
+            <tr>
+              <td>#002</td>
+              <td>Sarah Murphy</td>
+              <td>Tuna Melt x1, Veggie x2</td>
+              <td>€15.47</td>
+              <td>07/03/2026 12:31</td>
+            </tr>
+            <tr>
+              <td>#003</td>
+              <td>Tom Kelly</td>
+              <td>Chicken Caesar x3</td>
+              <td>€20.97</td>
+              <td>07/03/2026 13:05</td>
+            </tr>
+            <tr>
+              <td colspan="5" style="text-align:center; color:#999; font-style:italic; font-size:11px;">
+                ... rows repeat for all orders in DB ...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="table-ann">
+          Data: SELECT orders.*, users.name FROM orders JOIN users ON orders.user_id = users.id ORDER BY created_at DESC<br>
+          Rendered: orders.map() → &lt;TableRow&gt; | Component: Material UI &lt;Table&gt; + &lt;TableHead&gt; + &lt;TableBody&gt;
+        </div>
+      </div>
+
+    </div>
+    <!-- end main -->
+
+    <!-- FOOTER -->
+    <div class="footer">
+      &copy; QuickBites Sandwich Delivery — Manager View
+      <div class="annotation">Shared Next.js layout component | Protected route: redirects non-manager users to /dashboard</div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <h3>Component Legend — Manager Dashboard</h3>
+    <ul>
+      <li>Stats cards: <span>Material UI Card, data from GET /api/orders/stats</span></li>
+      <li>Total orders: <span>SELECT COUNT(*) FROM orders</span></li>
+      <li>Total revenue: <span>SELECT SUM(total) FROM orders</span></li>
+      <li>Orders table: <span>Material UI Table, TableHead, TableBody, TableRow, TableCell</span></li>
+      <li>Table data: <span>GET /api/orders → JOIN users table → Array.map() rows</span></li>
+      <li>Data fetching: <span>React useEffect(() => fetch('/api/orders'), [])</span></li>
+      <li>Route protection: <span>NextAuth getServerSession() — role check on page load</span></li>
+      <li>Logout: <span>NextAuth signOut() → redirect to /login</span></li>
+    </ul>
+  </div>
+
+</body>
+</html>
