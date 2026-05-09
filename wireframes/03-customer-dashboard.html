@@ -57,6 +57,10 @@
     .legend ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
     .legend li { font-size: 11px; }
     .legend li span { color: #1a6bc4; font-style: italic; }
+    .code-section { max-width: 1000px; margin: 16px auto 0; background: #fff; border: 1px solid #ccc; padding: 12px 20px; }
+    .code-section h3 { font-size: 12px; margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    .code-label { font-size: 10px; color: #555; font-style: italic; margin-bottom: 4px; margin-top: 10px; }
+    .code-block { background: #1e1e1e; color: #d4d4d4; padding: 12px 14px; font-family: monospace; font-size: 11px; line-height: 1.7; margin-bottom: 6px; border-left: 3px solid #1a6bc4; white-space: pre; overflow-x: auto; }
   </style>
 </head>
 <body>
@@ -79,6 +83,7 @@
       </div>
       <div>
         <div class="nav-box">
+          <div class="nav-item">Search</div>
           <div class="cart-badge">Cart (3)</div>
           <div class="nav-item logout">Logout</div>
         </div>
@@ -96,30 +101,7 @@
 
         <div class="product-grid">
 
-          <!-- Card template (x5 products) -->
-          <div class="product-card">
-            <div class="product-img">
-              <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
-                <rect width="120" height="60" fill="#ddd"/>
-                <line x1="0" y1="0" x2="120" y2="60" stroke="#bbb" stroke-width="1"/>
-                <line x1="120" y1="0" x2="0" y2="60" stroke="#bbb" stroke-width="1"/>
-                <text x="60" y="33" text-anchor="middle" font-size="9" fill="#888">Product Image</text>
-              </svg>
-            </div>
-            <div class="product-name">BLT Sandwich</div>
-            <div class="product-price">€5.99</div>
-            <div class="product-controls">
-              <div class="qty-btn">−</div>
-              <div class="qty-display">1</div>
-              <div class="qty-btn">+</div>
-              <div class="add-btn">ADD TO CART</div>
-            </div>
-            <div class="product-card-ann">
-              &lt;Card&gt; component | quantity: useState(1)<br>
-              onClick → addToCart(product, qty)
-            </div>
-          </div>
-
+          <!-- Card template (x4 products) -->
           <div class="product-card">
             <div class="product-img">
               <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
@@ -130,7 +112,7 @@
               </svg>
             </div>
             <div class="product-name">Club Sandwich</div>
-            <div class="product-price">€6.49</div>
+            <div class="product-price">€6.30</div>
             <div class="product-controls">
               <div class="qty-btn">−</div>
               <div class="qty-display">1</div>
@@ -152,8 +134,31 @@
                 <text x="60" y="33" text-anchor="middle" font-size="9" fill="#888">Product Image</text>
               </svg>
             </div>
-            <div class="product-name">Tuna Melt</div>
-            <div class="product-price">€5.49</div>
+            <div class="product-name">Cheese Sandwich</div>
+            <div class="product-price">€5.50</div>
+            <div class="product-controls">
+              <div class="qty-btn">−</div>
+              <div class="qty-display">1</div>
+              <div class="qty-btn">+</div>
+              <div class="add-btn">ADD TO CART</div>
+            </div>
+            <div class="product-card-ann">
+              &lt;Card&gt; component | quantity: useState(1)<br>
+              onClick → addToCart(product, qty)
+            </div>
+          </div>
+
+          <div class="product-card">
+            <div class="product-img">
+              <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="60" fill="#ddd"/>
+                <line x1="0" y1="0" x2="120" y2="60" stroke="#bbb" stroke-width="1"/>
+                <line x1="120" y1="0" x2="0" y2="60" stroke="#bbb" stroke-width="1"/>
+                <text x="60" y="33" text-anchor="middle" font-size="9" fill="#888">Product Image</text>
+              </svg>
+            </div>
+            <div class="product-name">Tuna Sandwich</div>
+            <div class="product-price">€8.90</div>
             <div class="product-controls">
               <div class="qty-btn">−</div>
               <div class="qty-display">1</div>
@@ -176,30 +181,7 @@
               </svg>
             </div>
             <div class="product-name">Chicken Caesar Wrap</div>
-            <div class="product-price">€6.99</div>
-            <div class="product-controls">
-              <div class="qty-btn">−</div>
-              <div class="qty-display">1</div>
-              <div class="qty-btn">+</div>
-              <div class="add-btn">ADD TO CART</div>
-            </div>
-            <div class="product-card-ann">
-              &lt;Card&gt; component | quantity: useState(1)<br>
-              onClick → addToCart(product, qty)
-            </div>
-          </div>
-
-          <div class="product-card">
-            <div class="product-img">
-              <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
-                <rect width="120" height="60" fill="#ddd"/>
-                <line x1="0" y1="0" x2="120" y2="60" stroke="#bbb" stroke-width="1"/>
-                <line x1="120" y1="0" x2="0" y2="60" stroke="#bbb" stroke-width="1"/>
-                <text x="60" y="33" text-anchor="middle" font-size="9" fill="#888">Product Image</text>
-              </svg>
-            </div>
-            <div class="product-name">Veggie Delight</div>
-            <div class="product-price">€4.99</div>
+            <div class="product-price">€9.60</div>
             <div class="product-controls">
               <div class="qty-btn">−</div>
               <div class="qty-display">1</div>
@@ -222,18 +204,18 @@
         <div class="annotation">Cart state managed via React useState / Context API</div>
 
         <div class="cart-item" style="margin-top:12px;">
-          <span class="name">BLT Sandwich x2</span>
-          <span>€11.98</span>
+          <span class="name">Tuna Sandwich x2</span>
+          <span>€17.80</span>
         </div>
         <div class="cart-item">
           <span class="name">Club Sandwich x1</span>
-          <span>€6.49</span>
+          <span>€6.30</span>
         </div>
         <div class="annotation">Each item: cart.map() → &lt;div&gt; row</div>
 
         <div class="cart-total">
           <span>TOTAL</span>
-          <span>€18.47</span>
+          <span>€24.10</span>
         </div>
         <div class="annotation">cart.reduce() to sum item totals</div>
 
@@ -246,8 +228,8 @@
 
         <div class="ann-block" style="margin-top:16px;">
           Cart sidebar: Material UI &lt;Paper&gt;<br>
-          Order saved: INSERT INTO orders (user_id, items, total)<br>
-          Items stored as JSON string in DB column
+          Order saved: Order.create({ userId, items, total })<br>
+          Items stored as an embedded array in the order document
         </div>
       </div>
 
@@ -271,9 +253,51 @@
       <li>Add to cart: <span>onClick → updates cart state (useState / Context)</span></li>
       <li>Cart sidebar: <span>Material UI Paper, cart.map() for items</span></li>
       <li>Order total: <span>cart.reduce((sum, item) => sum + item.price * item.qty, 0)</span></li>
-      <li>Checkout: <span>POST /api/orders → INSERT into orders table</span></li>
+      <li>Checkout: <span>POST /api/orders → create order document in MongoDB</span></li>
       <li>Success message: <span>Material UI Alert severity="success"</span></li>
     </ul>
+  </div>
+
+  <div class="code-section">
+    <h3>JS Interaction — Customer Dashboard</h3>
+
+    <div class="code-label">1. Fetch products from MongoDB-backed API on page load</div>
+    <div class="code-block">const [products, setProducts] = useState([]);
+const [cart, setCart] = useState([]);
+
+useEffect(() => {
+  fetch('/api/products')
+    .then(res => res.json())
+    .then(data => setProducts(data));
+}, []);</div>
+
+    <div class="code-label">2. Add selected quantity to cart or increase existing item quantity</div>
+    <div class="code-block">const addToCart = (product, qty) => {
+  setCart(prev => {
+    const existing = prev.find(item => item._id === product._id);
+    if (!existing) return [...prev, { ...product, qty }];
+
+    return prev.map(item =>
+      item._id === product._id ? { ...item, qty: item.qty + qty } : item
+    );
+  });
+};</div>
+
+    <div class="code-label">3. Compute sidebar total with reduce()</div>
+    <div class="code-block">const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);</div>
+
+    <div class="code-label">4. Checkout route — create an order document with embedded items</div>
+    <div class="code-block">await Order.create({
+  userId: session.user.id,
+  items: cart.map(item => ({
+    productId: item._id,
+    name: item.name,
+    quantity: item.qty,
+    priceAtPurchase: item.price,
+  })),
+  total,
+  status: 'placed',
+});</div>
   </div>
 
 </body>

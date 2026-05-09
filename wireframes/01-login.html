@@ -47,6 +47,10 @@
     .legend ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
     .legend li { font-size: 11px; color: #333; }
     .legend li span { color: #1a6bc4; font-style: italic; }
+    .code-section { max-width: 900px; margin: 16px auto 0; background: #fff; border: 1px solid #ccc; padding: 12px 20px; }
+    .code-section h3 { font-size: 12px; margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    .code-label { font-size: 10px; color: #555; font-style: italic; margin-bottom: 4px; margin-top: 10px; }
+    .code-block { background: #1e1e1e; color: #d4d4d4; padding: 12px 14px; font-family: monospace; font-size: 11px; line-height: 1.7; margin-bottom: 6px; border-left: 3px solid #1a6bc4; white-space: pre; overflow-x: auto; }
   </style>
 </head>
 <body>
@@ -96,7 +100,7 @@
 
           <div class="btn">SIGN IN</div>
           <div class="annotation">Material UI &lt;Button variant="contained"&gt;</div>
-          <div class="annotation">Formik handleSubmit → POST /api/auth/login</div>
+          <div class="annotation">Formik handleSubmit → NextAuth signIn('credentials')</div>
           <div class="annotation">NextAuth.js credentials provider handles session</div>
           <div class="annotation">Redirect: Manager → /manager | Customer → /dashboard</div>
 
@@ -133,6 +137,48 @@
       <li>Auth: <span>NextAuth.js CredentialsProvider</span></li>
       <li>Routing: <span>Next.js useRouter() for post-login redirect</span></li>
     </ul>
+  </div>
+
+  <div class="code-section">
+    <h3>JS Interaction — Login Page</h3>
+
+    <div class="code-label">1. Validation schema — checks email format and password is not empty</div>
+    <div class="code-block">const validationSchema = Yup.object({
+  email: Yup.string().email('Invalid email address').required('Email is required'),
+  password: Yup.string().required('Password is required'),
+});</div>
+
+    <div class="code-label">2. Formik submit — calls NextAuth and redirects by role</div>
+    <div class="code-block">const formik = useFormik({
+  initialValues: { email: '', password: '' },
+  validationSchema,
+  onSubmit: async (values) => {
+    const result = await signIn('credentials', {
+      redirect: false,
+      email: values.email,
+      password: values.password,
+    });
+
+    if (result?.error) {
+      setError('Invalid email or password');
+      return;
+    }
+
+    const session = await getSession();
+    router.push(session.user.role === 'manager' ? '/manager' : '/dashboard');
+  },
+});</div>
+
+    <div class="code-label">3. Credentials provider — MongoDB user lookup and bcrypt password check</div>
+    <div class="code-block">CredentialsProvider({
+  async authorize(credentials) {
+    const user = await User.findOne({ email: credentials.email });
+    if (!user) return null;
+
+    const valid = await bcrypt.compare(credentials.password, user.password);
+    return valid ? { id: user._id.toString(), name: user.name, role: user.role } : null;
+  },
+})</div>
   </div>
 
 </body>

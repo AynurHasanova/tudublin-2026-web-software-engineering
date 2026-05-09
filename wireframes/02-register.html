@@ -32,6 +32,10 @@
     .legend ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
     .legend li { font-size: 11px; }
     .legend li span { color: #1a6bc4; font-style: italic; }
+    .code-section { max-width: 900px; margin: 16px auto 0; background: #fff; border: 1px solid #ccc; padding: 12px 20px; }
+    .code-section h3 { font-size: 12px; margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    .code-label { font-size: 10px; color: #555; font-style: italic; margin-bottom: 4px; margin-top: 10px; }
+    .code-block { background: #1e1e1e; color: #d4d4d4; padding: 12px 14px; font-family: monospace; font-size: 11px; line-height: 1.7; margin-bottom: 6px; border-left: 3px solid #1a6bc4; white-space: pre; overflow-x: auto; }
   </style>
 </head>
 <body>
@@ -94,7 +98,7 @@
 
           <div class="btn">CREATE ACCOUNT</div>
           <div class="annotation">Formik handleSubmit → POST /api/auth/register</div>
-          <div class="annotation">On success: auto-login + redirect to /dashboard</div>
+          <div class="annotation">On success: redirect to /login</div>
           <div class="annotation">Role assigned as "customer" by default in DB</div>
 
           <div class="link-row">
@@ -105,7 +109,7 @@
         <div class="ann-block">
           Validation: Formik + Yup schema (name required, email format, password match)<br>
           Error display: Material UI &lt;Alert severity="error"&gt; below form<br>
-          DB write: INSERT INTO users (name, email, password_hash, role) VALUES (...)<br>
+          DB write: User.create({ name, email, password: hash, role: 'customer' })<br>
           Password: bcrypt hashed before storage
         </div>
       </div>
@@ -129,8 +133,52 @@
       <li>Password confirm: <span>Yup .oneOf([Yup.ref('password')])</span></li>
       <li>Submit: <span>Material UI Button variant="contained"</span></li>
       <li>Error messages: <span>Formik errors + Material UI Alert</span></li>
-      <li>DB: <span>POST /api/auth/register → INSERT into users table</span></li>
+      <li>DB: <span>POST /api/auth/register → create document in users collection</span></li>
     </ul>
+  </div>
+
+  <div class="code-section">
+    <h3>JS Interaction — Register Page</h3>
+
+    <div class="code-label">1. Validation schema — required fields, email format, password length, and password match</div>
+    <div class="code-block">const validationSchema = Yup.object({
+  name: Yup.string().required('Name is required'),
+  email: Yup.string().email('Invalid email').required('Email is required'),
+  password: Yup.string().min(6, 'Minimum 6 characters').required('Password is required'),
+  confirmPassword: Yup.string()
+    .oneOf([Yup.ref('password')], 'Passwords must match')
+    .required('Please confirm your password'),
+});</div>
+
+    <div class="code-label">2. Formik submit — POST register form and redirect to login on success</div>
+    <div class="code-block">const formik = useFormik({
+  initialValues: { name: '', email: '', password: '', confirmPassword: '' },
+  validationSchema,
+  onSubmit: async (values) => {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: values.name, email: values.email, password: values.password }),
+    });
+
+    if (res.ok) {
+      router.push('/login');
+      return;
+    }
+
+    const data = await res.json();
+    setError(data.message);
+  },
+});</div>
+
+    <div class="code-label">3. Register route — prevent duplicates, hash password, create MongoDB user</div>
+    <div class="code-block">const existing = await User.findOne({ email });
+if (existing) {
+  return NextResponse.json({ message: 'An account with this email already exists' }, { status: 409 });
+}
+
+const hash = await bcrypt.hash(password, 10);
+await User.create({ name, email, password: hash, role: 'customer' });</div>
   </div>
 
 </body>
