@@ -1,26 +1,30 @@
 # Wireframes
 
 ## Index / Home
-![Index Page](screenshots/index-page.png)
+![Customer Dashboard](screenshots/customer-dashboard.png)
 
 ## Login
-![Login](screenshots/login-page.png)
+![Customer Dashboard Filter](screenshots/customer-dashboard-filter.png)
 
 ## Register
-![Register](screenshots/register-page.png)
-
-## Customer Dashboard
-![Customer Dashboard](screenshots/customer-view-dashboard.png)
+![Customer Recent Orders](screenshots/customer-dashboard-recent-orders.png)
 
 ## Customer Product Card
-![Customer Product Card](screenshots/customer-view-card.png)
+![Customer Product Card](screenshots/customer-dashboard-card.png)
 
 ## Manager Dashboard
-![Manager Dashboard](screenshots/manager-view.png)
+![Manager Dashboard](screenshots/manager-dashboard.png)
+
+## Manager Status Update
+![Manager Status Update](screenshots/manager-dashboard-status-update.png)
 
 ## Backend
 
 Authentication follows the NextAuth.js App Router pattern, aligned with the design files.
+
+Additional flow documentation:
+
+- [End-to-End Flows](docs/end-to-end-flows.md)
 
 ### Setup
 

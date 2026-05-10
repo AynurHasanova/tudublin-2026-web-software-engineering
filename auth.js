@@ -17,6 +17,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
       async authorize(credentials) {
+        // Reject malformed credential payloads before touching the database.
         const parsedCredentials = z
           .object({
             email: z.string().email(),
@@ -35,6 +36,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           return null;
         }
 
+        // Compare the submitted password against the stored bcrypt hash.
         const passwordsMatch = await bcrypt.compare(password, user.password);
         if (!passwordsMatch) {
           return null;

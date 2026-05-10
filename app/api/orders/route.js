@@ -45,6 +45,7 @@ export async function POST(request) {
       );
     }
 
+    // Normalize the payload so the route accepts both UI cart objects and minimal API input.
     const normalizedItems = body.items
       .map((item) => ({
         productId: item.productId || item._id,
@@ -70,6 +71,7 @@ export async function POST(request) {
       );
     }
 
+    // Snapshot the current product price into the order so later price changes do not rewrite history.
     const productMap = new Map(products.map((product) => [product._id.toString(), product]));
     const orderItems = normalizedItems.map((item) => {
       const product = productMap.get(item.productId.toString());

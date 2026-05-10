@@ -5,6 +5,7 @@ import { useDeferredValue, useEffect, useState } from "react";
 import AddRounded from "@mui/icons-material/AddRounded";
 import DeleteSweepRounded from "@mui/icons-material/DeleteSweepRounded";
 import RemoveRounded from "@mui/icons-material/RemoveRounded";
+import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import ShoppingCartRounded from "@mui/icons-material/ShoppingCartRounded";
 import Alert from "@mui/material/Alert";
@@ -30,6 +31,38 @@ function formatCurrency(value) {
     currency: "EUR",
     style: "currency",
   }).format(value);
+}
+
+function formatDateTime(value) {
+  return new Intl.DateTimeFormat("en-IE", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
+
+function getStatusTone(status) {
+  switch (status) {
+    case "delivered":
+      return {
+        backgroundColor: "rgba(29, 122, 77, 0.12)",
+        color: "success.main",
+      };
+    case "preparing":
+      return {
+        backgroundColor: "rgba(54, 116, 181, 0.12)",
+        color: "primary.main",
+      };
+    case "cancelled":
+      return {
+        backgroundColor: "rgba(180, 35, 24, 0.12)",
+        color: "error.main",
+      };
+    default:
+      return {
+        backgroundColor: "rgba(217, 119, 6, 0.14)",
+        color: "secondary.main",
+      };
+  }
 }
 
 function ProductArtwork({ label }) {
@@ -125,11 +158,15 @@ function ProductImage({ product }) {
 
 export default function CustomerDashboard({ user }) {
   const [products, setProducts] = useState([]);
+  const [orders, setOrders] = useState([]);
   const [cart, setCart] = useState({});
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [isOrdersLoading, setIsOrdersLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState({ message: "", severity: "success" });
+  const [ordersError, setOrdersError] = useState("");
+  // Defer filtering work slightly so search stays responsive as the menu grows.
   const deferredSearchQuery = useDeferredValue(searchQuery);
 
   useEffect(() => {
@@ -163,6 +200,42 @@ export default function CustomerDashboard({ user }) {
     }
 
     loadProducts();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadOrders() {
+      try {
+        setIsOrdersLoading(true);
+        setOrdersError("");
+
+        const response = await fetch("/api/orders");
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data?.message || "Unable to load orders");
+        }
+
+        if (active) {
+          setOrders(data);
+        }
+      } catch (error) {
+        if (active) {
+          setOrdersError(error.message || "Unable to load orders");
+        }
+      } finally {
+        if (active) {
+          setIsOrdersLoading(false);
+        }
+      }
+    }
+
+    loadOrders();
 
     return () => {
       active = false;
@@ -233,6 +306,8 @@ export default function CustomerDashboard({ user }) {
       }
 
       setCart({});
+      // Prepend the new order locally so the recent-orders panel updates without a second fetch.
+      setOrders((previous) => [data, ...previous]);
       setFeedback({
         message: `Order placed successfully for ${formatCurrency(data.total || cartTotal)}.`,
         severity: "success",
@@ -496,6 +571,103 @@ export default function CustomerDashboard({ user }) {
           </Paper>
         </Grid>
       </Grid>
+
+      <Paper
+        elevation={0}
+        sx={{
+          border: "1px solid rgba(31, 57, 47, 0.12)",
+          borderRadius: 5,
+          p: { xs: 2.25, md: 3 },
+        }}
+      >
+        <Stack spacing={2.25}>
+          <Box>
+            <Typography sx={{ color: "primary.main", fontWeight: 800, mb: 0.5 }} variant="h5">
+              Recent Orders
+            </Typography>
+            <Typography sx={{ color: "text.secondary" }}>
+              Keep track of your latest purchases and order status in one place.
+            </Typography>
+          </Box>
+
+          {ordersError ? <Alert severity="error">{ordersError}</Alert> : null}
+
+          {isOrdersLoading ? (
+            <Stack sx={{ alignItems: "center", py: 5 }} spacing={2}>
+              <CircularProgress size={28} />
+              <Typography sx={{ color: "text.secondary" }}>Loading your recent orders...</Typography>
+            </Stack>
+          ) : null}
+
+          {!isOrdersLoading && !ordersError && orders.length === 0 ? (
+            <Alert severity="info">You haven&apos;t placed any orders yet.</Alert>
+          ) : null}
+
+          {!isOrdersLoading && orders.length > 0 ? (
+            <Stack divider={<Divider flexItem />} spacing={0.25}>
+              {orders.slice(0, 5).map((order) => {
+                const statusTone = getStatusTone(order.status);
+
+                return (
+                  <Stack
+                    direction={{ md: "row", xs: "column" }}
+                    key={order._id}
+                    spacing={1.5}
+                    sx={{
+                      alignItems: { md: "center", xs: "flex-start" },
+                      justifyContent: "space-between",
+                      py: 1.5,
+                    }}
+                  >
+                    <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start", flex: 1 }}>
+                      <Box
+                        sx={{
+                          alignItems: "center",
+                          backgroundColor: "rgba(31, 57, 47, 0.06)",
+                          borderRadius: 3,
+                          color: "primary.main",
+                          display: "flex",
+                          justifyContent: "center",
+                          p: 1.1,
+                        }}
+                      >
+                        <ReceiptLongRounded />
+                      </Box>
+                      <Box>
+                        <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", mb: 0.4 }}>
+                          <Typography sx={{ fontWeight: 800 }}>
+                            Order #{String(order._id).slice(-5)}
+                          </Typography>
+                          <Chip
+                            label={order.status}
+                            size="small"
+                            sx={{
+                              ...statusTone,
+                              fontWeight: 700,
+                              textTransform: "capitalize",
+                            }}
+                          />
+                        </Stack>
+                        <Typography sx={{ color: "text.secondary" }}>
+                          {order.items
+                            .map((item) => `${item.name} x${item.quantity}`)
+                            .join(", ")}
+                        </Typography>
+                        <Typography sx={{ color: "text.secondary", fontSize: "0.88rem", mt: 0.5 }}>
+                          {formatDateTime(order.createdAt)}
+                        </Typography>
+                      </Box>
+                    </Stack>
+                    <Typography sx={{ color: "secondary.main", fontWeight: 900 }} variant="h6">
+                      {formatCurrency(order.total)}
+                    </Typography>
+                  </Stack>
+                );
+              })}
+            </Stack>
+          ) : null}
+        </Stack>
+      </Paper>
     </AuthenticatedShell>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 
 import AssessmentRounded from "@mui/icons-material/AssessmentRounded";
 import LocalShippingRounded from "@mui/icons-material/LocalShippingRounded";
@@ -12,8 +12,11 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
+import FormControl from "@mui/material/FormControl";
 import Grid from "@mui/material/Grid";
+import MenuItem from "@mui/material/MenuItem";
 import Paper from "@mui/material/Paper";
+import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -38,6 +41,33 @@ function formatDateTime(value) {
     timeStyle: "short",
   }).format(new Date(value));
 }
+
+function getStatusTone(status) {
+  switch (status) {
+    case "delivered":
+      return {
+        backgroundColor: "rgba(29, 122, 77, 0.12)",
+        color: "success.main",
+      };
+    case "preparing":
+      return {
+        backgroundColor: "rgba(54, 116, 181, 0.12)",
+        color: "primary.main",
+      };
+    case "cancelled":
+      return {
+        backgroundColor: "rgba(180, 35, 24, 0.12)",
+        color: "error.main",
+      };
+    default:
+      return {
+        backgroundColor: "rgba(217, 119, 6, 0.14)",
+        color: "secondary.main",
+      };
+  }
+}
+
+const statusOptions = ["placed", "preparing", "delivered", "cancelled"];
 
 function StatCard({ icon, label, tone, value }) {
   return (
@@ -81,7 +111,9 @@ function StatCard({ icon, label, tone, value }) {
 export default function ManagerDashboard({ user }) {
   const [orders, setOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [feedback, setFeedback] = useState({ message: "", severity: "success" });
   const [error, setError] = useState("");
+  const [updatingOrderId, setUpdatingOrderId] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -97,6 +129,7 @@ export default function ManagerDashboard({ user }) {
         }
 
         if (active) {
+          setError("");
           setOrders(data);
         }
       } catch (requestError) {
@@ -116,6 +149,59 @@ export default function ManagerDashboard({ user }) {
       active = false;
     };
   }, []);
+
+  async function handleStatusChange(orderId, nextStatus) {
+    const previousOrders = orders;
+    const previousOrder = orders.find((order) => order._id === orderId);
+
+    if (!previousOrder || previousOrder.status === nextStatus) {
+      return;
+    }
+
+    setFeedback({ message: "", severity: "success" });
+    setUpdatingOrderId(orderId);
+
+    // Apply the next status immediately so the table feels responsive during the network round-trip.
+    startTransition(() => {
+      setOrders((currentOrders) =>
+        currentOrders.map((order) =>
+          order._id === orderId ? { ...order, status: nextStatus } : order
+        )
+      );
+    });
+
+    try {
+      const response = await fetch(`/api/manager/orders/${orderId}`, {
+        body: JSON.stringify({ status: nextStatus }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        method: "PATCH",
+      });
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(data?.message || "Unable to update order status");
+      }
+
+      setOrders((currentOrders) =>
+        currentOrders.map((order) => (order._id === orderId ? data : order))
+      );
+      setFeedback({
+        message: `Order #${String(orderId).slice(-5)} marked as ${nextStatus}.`,
+        severity: "success",
+      });
+    } catch (requestError) {
+      setOrders(previousOrders);
+      setFeedback({
+        message: requestError.message || "Unable to update order status",
+        severity: "error",
+      });
+    } finally {
+      setUpdatingOrderId("");
+    }
+  }
 
   const totalOrders = orders.length;
   const totalRevenue = orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
@@ -138,6 +224,7 @@ export default function ManagerDashboard({ user }) {
       title={`Operations Dashboard for ${user.name.split(" ")[0]}`}
       user={user}
     >
+      {feedback.message ? <Alert severity={feedback.severity}>{feedback.message}</Alert> : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
 
       <Grid container spacing={2.25}>
@@ -212,6 +299,7 @@ export default function ManagerDashboard({ user }) {
                   <TableCell sx={{ fontWeight: 800 }}>Order ID</TableCell>
                   <TableCell sx={{ fontWeight: 800 }}>Customer Name</TableCell>
                   <TableCell sx={{ fontWeight: 800 }}>Items Ordered</TableCell>
+                  <TableCell sx={{ fontWeight: 800 }}>Status</TableCell>
                   <TableCell sx={{ fontWeight: 800 }}>Order Total</TableCell>
                   <TableCell sx={{ fontWeight: 800 }}>Date & Time</TableCell>
                 </TableRow>
@@ -223,6 +311,34 @@ export default function ManagerDashboard({ user }) {
                     <TableCell>{order.userId?.name || order.userId?.email || "Unknown user"}</TableCell>
                     <TableCell>
                       {order.items.map((item) => `${item.name} x${item.quantity}`).join(", ")}
+                    </TableCell>
+                    <TableCell>
+                      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                        <Chip
+                          label={order.status}
+                          size="small"
+                          sx={{
+                            ...getStatusTone(order.status),
+                            fontWeight: 700,
+                            minWidth: 90,
+                            textTransform: "capitalize",
+                          }}
+                        />
+                        <FormControl size="small" sx={{ minWidth: 140 }}>
+                          <Select
+                            disabled={updatingOrderId === order._id}
+                            onChange={(event) => handleStatusChange(order._id, event.target.value)}
+                            value={order.status}
+                          >
+                            {statusOptions.map((status) => (
+                              <MenuItem key={status} value={status}>
+                                {status.charAt(0).toUpperCase() + status.slice(1)}
+                              </MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
+                        {updatingOrderId === order._id ? <CircularProgress size={18} /> : null}
+                      </Stack>
                     </TableCell>
                     <TableCell sx={{ fontWeight: 800 }}>
                       {formatCurrency(order.total)}
