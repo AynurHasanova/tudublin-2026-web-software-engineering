@@ -52,6 +52,10 @@
     .legend ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
     .legend li { font-size: 11px; }
     .legend li span { color: #1a6bc4; font-style: italic; }
+    .code-section { max-width: 1000px; margin: 16px auto 0; background: #fff; border: 1px solid #ccc; padding: 12px 20px; }
+    .code-section h3 { font-size: 12px; margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    .code-label { font-size: 10px; color: #555; font-style: italic; margin-bottom: 4px; margin-top: 10px; }
+    .code-block { background: #1e1e1e; color: #d4d4d4; padding: 12px 14px; font-family: monospace; font-size: 11px; line-height: 1.7; margin-bottom: 6px; border-left: 3px solid #1a6bc4; white-space: pre; overflow-x: auto; }
   </style>
 </head>
 <body>
@@ -74,6 +78,7 @@
       </div>
       <div>
         <div class="nav-box">
+          <div class="nav-item">Search</div>
           <div class="nav-item active">Orders</div>
           <div class="nav-item logout">Logout</div>
         </div>
@@ -89,25 +94,25 @@
         <div class="stat-card">
           <div class="stat-label">Total Orders</div>
           <div class="stat-value">24</div>
-          <div class="annotation">SELECT COUNT(*) FROM orders</div>
+          <div class="annotation">Order.countDocuments()</div>
           <div class="annotation">Material UI &lt;Card&gt; component</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Total Revenue</div>
-          <div class="stat-value">€312.50</div>
-          <div class="annotation">SELECT SUM(total) FROM orders</div>
+          <div class="stat-value">€350.19</div>
+          <div class="annotation">Order aggregation with $sum on total</div>
           <div class="annotation">Material UI &lt;Card&gt; component</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Avg. Order Value</div>
-          <div class="stat-value">€13.02</div>
+          <div class="stat-value">€14.59</div>
           <div class="annotation">totalRevenue / totalOrders (JS calculation)</div>
           <div class="annotation">Material UI &lt;Card&gt; component</div>
         </div>
       </div>
       <div class="ann-block" style="margin-bottom:20px;">
-        Stats fetched via GET /api/orders/stats — returned as JSON<br>
-        Rendered on page load using React useEffect + fetch()
+        Orders fetched via GET /api/manager/orders — returned as JSON<br>
+        Stats derived on page load using React useEffect + reduce()
       </div>
 
       <!-- ORDERS TABLE -->
@@ -126,24 +131,24 @@
           <tbody>
             <tr>
               <td>#001</td>
-              <td>John Smith</td>
-              <td>BLT x2, Club x1</td>
-              <td>€18.47</td>
-              <td>07/03/2026 12:14</td>
+              <td>Barbara Clark</td>
+              <td>Cheese Sandwich x2</td>
+              <td>€11.00</td>
+              <td>14/02/2026 11:50</td>
             </tr>
             <tr>
               <td>#002</td>
-              <td>Sarah Murphy</td>
-              <td>Tuna Melt x1, Veggie x2</td>
-              <td>€15.47</td>
-              <td>07/03/2026 12:31</td>
+              <td>Nara Dwyer</td>
+              <td>Chicken Caesar Wrap x1</td>
+              <td>€9.60</td>
+              <td>14/02/2026 12:10</td>
             </tr>
             <tr>
               <td>#003</td>
-              <td>Tom Kelly</td>
-              <td>Chicken Caesar x3</td>
-              <td>€20.97</td>
-              <td>07/03/2026 13:05</td>
+              <td>Mike Steph</td>
+              <td>Club Sandwich x3</td>
+              <td>€18.90</td>
+              <td>14/02/2026 13:30</td>
             </tr>
             <tr>
               <td colspan="5" style="text-align:center; color:#999; font-style:italic; font-size:11px;">
@@ -153,7 +158,7 @@
           </tbody>
         </table>
         <div class="table-ann">
-          Data: SELECT orders.*, users.name FROM orders JOIN users ON orders.user_id = users.id ORDER BY created_at DESC<br>
+          Data: Order.find().populate('userId', 'name').sort({ createdAt: -1 })<br>
           Rendered: orders.map() → &lt;TableRow&gt; | Component: Material UI &lt;Table&gt; + &lt;TableHead&gt; + &lt;TableBody&gt;
         </div>
       </div>
@@ -172,15 +177,44 @@
   <div class="legend">
     <h3>Component Legend — Manager Dashboard</h3>
     <ul>
-      <li>Stats cards: <span>Material UI Card, data from GET /api/orders/stats</span></li>
-      <li>Total orders: <span>SELECT COUNT(*) FROM orders</span></li>
-      <li>Total revenue: <span>SELECT SUM(total) FROM orders</span></li>
+      <li>Stats cards: <span>Material UI Card, derived from manager orders data</span></li>
+      <li>Total orders: <span>orders.length</span></li>
+      <li>Total revenue: <span>orders.reduce((sum, order) => sum + order.total, 0)</span></li>
       <li>Orders table: <span>Material UI Table, TableHead, TableBody, TableRow, TableCell</span></li>
-      <li>Table data: <span>GET /api/orders → JOIN users table → Array.map() rows</span></li>
-      <li>Data fetching: <span>React useEffect(() => fetch('/api/orders'), [])</span></li>
+      <li>Table data: <span>GET /api/manager/orders → populate userId → Array.map() rows</span></li>
+      <li>Data fetching: <span>React useEffect(() => fetch('/api/manager/orders'), [])</span></li>
       <li>Route protection: <span>NextAuth getServerSession() — role check on page load</span></li>
       <li>Logout: <span>NextAuth signOut() → redirect to /login</span></li>
     </ul>
+  </div>
+
+  <div class="code-section">
+    <h3>JS Interaction — Manager Dashboard</h3>
+
+    <div class="code-label">1. Protect the page so only managers can open it</div>
+    <div class="code-block">const session = await getServerSession(authOptions);
+if (!session || session.user.role !== 'manager') {
+  redirect('/dashboard');
+}</div>
+
+    <div class="code-label">2. Fetch all orders for the manager view</div>
+    <div class="code-block">const [orders, setOrders] = useState([]);
+
+useEffect(() => {
+  fetch('/api/manager/orders')
+    .then(res => res.json())
+    .then(data => setOrders(data));
+}, []);</div>
+
+    <div class="code-label">3. Derive the stat cards from the fetched orders</div>
+    <div class="code-block">const totalOrders = orders.length;
+const totalRevenue = orders.reduce((sum, order) => sum + order.total, 0);
+const avgOrderValue = totalOrders ? totalRevenue / totalOrders : 0;</div>
+
+    <div class="code-label">4. Manager route handler — populate the customer name from MongoDB</div>
+    <div class="code-block">const orders = await Order.find()
+  .populate('userId', 'name')
+  .sort({ createdAt: -1 });</div>
   </div>
 
 </body>

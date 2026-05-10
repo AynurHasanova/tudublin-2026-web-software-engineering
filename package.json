@@ -1,0 +1,26 @@
+{
+  "name": "quickbites",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "seed": "node scripts/seed.cjs"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^7.3.4",
+    "@mui/material": "^7.3.4",
+    "@mui/material-nextjs": "^7.3.4",
+    "bcryptjs": "^3.0.2",
+    "formik": "^2.4.6",
+    "mongoose": "^9.0.0",
+    "next": "^15.5.18",
+    "next-auth": "5.0.0-beta.29",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "yup": "^1.7.1",
+    "zod": "^4.0.0"
+  }
+}
