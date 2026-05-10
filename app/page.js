@@ -1,8 +1,13 @@
-export default function HomePage() {
-  return (
-    <main style={{ padding: "2rem", fontFamily: "Arial, sans-serif" }}>
-      <h1>QuickBites</h1>
-      <p>Backend scaffold is in place. Frontend pages will be added next.</p>
-    </main>
-  );
+import { redirect } from "next/navigation";
+
+import { auth } from "@/auth";
+
+export default async function HomePage() {
+  const session = await auth();
+
+  if (!session?.user) {
+    redirect("/login");
+  }
+
+  redirect(session.user.role === "manager" ? "/manager" : "/dashboard");
 }

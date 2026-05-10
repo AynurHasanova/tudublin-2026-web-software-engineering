@@ -1,8 +1,8 @@
-export default function LoginPage() {
-  return (
-    <main style={{ padding: "2rem", fontFamily: "Arial, sans-serif" }}>
-      <h1>Login</h1>
-      <p>Login UI will be implemented next. NextAuth is configured to use this route.</p>
-    </main>
-  );
+import LoginForm from "@/components/auth/LoginForm";
+
+export default async function LoginPage({ searchParams }) {
+  const params = await searchParams;
+  const registered = params?.registered === "1";
+
+  return <LoginForm registered={registered} />;
 }
