@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useState } from "react";
 
 import AddRounded from "@mui/icons-material/AddRounded";
 import DeleteSweepRounded from "@mui/icons-material/DeleteSweepRounded";
 import RemoveRounded from "@mui/icons-material/RemoveRounded";
+import SearchRounded from "@mui/icons-material/SearchRounded";
 import ShoppingCartRounded from "@mui/icons-material/ShoppingCartRounded";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -16,8 +17,10 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
 import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 import AuthenticatedShell from "@/components/app/AuthenticatedShell";
@@ -123,9 +126,11 @@ function ProductImage({ product }) {
 export default function CustomerDashboard({ user }) {
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState({});
+  const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState({ message: "", severity: "success" });
+  const deferredSearchQuery = useDeferredValue(searchQuery);
 
   useEffect(() => {
     let active = true;
@@ -171,6 +176,16 @@ export default function CustomerDashboard({ user }) {
       quantity: cart[product._id],
       subtotal: product.price * cart[product._id],
     }));
+
+  const normalizedSearchQuery = deferredSearchQuery.trim().toLowerCase();
+  const filteredProducts = products.filter((product) => {
+    if (!normalizedSearchQuery) {
+      return true;
+    }
+
+    const haystack = `${product.name} ${product.description || ""}`.toLowerCase();
+    return haystack.includes(normalizedSearchQuery);
+  });
 
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const cartTotal = cartItems.reduce((sum, item) => sum + item.subtotal, 0);
@@ -269,6 +284,32 @@ export default function CustomerDashboard({ user }) {
                 </Typography>
               </Box>
 
+              <Stack direction={{ md: "row", xs: "column" }} spacing={1.5}>
+                <TextField
+                  fullWidth
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Search sandwiches or wraps"
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <SearchRounded color="action" />
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
+                  value={searchQuery}
+                />
+                <Button
+                  disabled={!searchQuery}
+                  onClick={() => setSearchQuery("")}
+                  sx={{ minWidth: { md: 116 } }}
+                  variant="outlined"
+                >
+                  Clear
+                </Button>
+              </Stack>
+
               {isLoading ? (
                 <Stack sx={{ alignItems: "center", py: 8 }} spacing={2}>
                   <CircularProgress />
@@ -282,8 +323,14 @@ export default function CustomerDashboard({ user }) {
                 <Alert severity="info">No menu items are available right now. Please check back soon.</Alert>
               ) : null}
 
+              {!isLoading && products.length > 0 && filteredProducts.length === 0 ? (
+                <Alert severity="info">
+                  No menu items match “{deferredSearchQuery.trim()}”. Try another search.
+                </Alert>
+              ) : null}
+
               <Grid container spacing={2}>
-                {products.map((product) => {
+                {filteredProducts.map((product) => {
                   const quantity = cart[product._id] ?? 0;
 
                   return (
