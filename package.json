@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "seed": "node scripts/seed.cjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

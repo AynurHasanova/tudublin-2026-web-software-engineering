@@ -10,10 +10,13 @@
 ![Register](screenshots/register-page.png)
 
 ## Customer Dashboard
-![Customer Dashboard](screenshots/customer-dashboard.png)
+![Customer Dashboard](screenshots/customer-view-dashboard.png)
+
+## Customer Product Card
+![Customer Product Card](screenshots/customer-view-card.png)
 
 ## Manager Dashboard
-![Manager Dashboard](screenshots/manager-dashboard.png)
+![Manager Dashboard](screenshots/manager-view.png)
 
 ## Backend
 
@@ -23,16 +26,32 @@ Authentication follows the NextAuth.js App Router pattern, aligned with the desi
 
 1. Copy `.env.example` to `.env`
 2. Set `MONGO_URI` and `AUTH_SECRET`
-3. Install dependencies and start Next.js
+3. Install dependencies
+4. Seed demo data
+5. Start Next.js
 
 ```bash
 npm install
+npm run seed
 npm run dev
+```
+
+Full wipe plus reseed:
+
+```bash
+npm run seed -- --reset
+```
+
+If you want to seed from the running Docker app container instead of the host:
+
+```bash
+docker compose exec app npm run seed
+docker compose exec app npm run seed -- --reset
 ```
 
 ### Docker
 
-Run the app and MongoDB with Docker Compose:
+Run the production-like app and MongoDB with Docker Compose:
 
 ```bash
 docker compose up --build
@@ -42,6 +61,16 @@ Services:
 
 - Next.js app: `http://localhost:3000`
 - MongoDB: `mongodb://localhost:27017/quickbites`
+
+For the development server inside Docker:
+
+```bash
+docker compose --profile dev up --build app-dev mongo
+```
+
+Dev service:
+
+- Next.js dev app: `http://localhost:3001`
 
 ### Auth Files
 
@@ -70,5 +99,16 @@ curl -X POST http://localhost:3000/api/auth/register \
 
 Protected routes use the standard NextAuth credentials session flow, so after registration either:
 
-- sign in from the UI once the login page is wired, or
+- sign in from the UI, or
 - test via NextAuth's credentials endpoints and session cookies
+
+### Seeded Demo Credentials
+
+- Manager: `manager@quickbites.com` / `manager123`
+- Customer: `customer@quickbites.com` / `customer123`
+- Extra customers for manager demo rows: `nara@quickbites.com` / `customer123`, `mike@quickbites.com` / `customer123`
+
+Seed modes:
+
+- `npm run seed`: safe refresh of seeded users/products and fresh seeded orders for demo customers
+- `npm run seed -- --reset`: deletes all users, products, and orders, then recreates the demo dataset

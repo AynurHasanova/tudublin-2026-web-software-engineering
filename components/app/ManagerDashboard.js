@@ -187,14 +187,14 @@ export default function ManagerDashboard({ user }) {
             All Orders Placed
           </Typography>
           <Typography sx={{ color: "text.secondary", mt: 0.5 }}>
-            Data is loaded from `/api/manager/orders`, populated with customer details, and sorted by most recent first.
+            Review the latest customer orders and track totals across the business.
           </Typography>
         </Box>
 
         {isLoading ? (
           <Stack sx={{ alignItems: "center", py: 8 }} spacing={2}>
             <CircularProgress />
-            <Typography sx={{ color: "text.secondary" }}>Loading manager orders...</Typography>
+            <Typography sx={{ color: "text.secondary" }}>Loading orders...</Typography>
           </Stack>
         ) : null}
 

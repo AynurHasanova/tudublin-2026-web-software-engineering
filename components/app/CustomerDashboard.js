@@ -96,6 +96,30 @@ function ProductArtwork({ label }) {
   );
 }
 
+function ProductImage({ product }) {
+  if (product.imageUrl) {
+    return (
+      <Box
+        alt={product.name}
+        component="img"
+        loading="lazy"
+        src={product.imageUrl}
+        sx={{
+          border: "1px solid rgba(31, 57, 47, 0.08)",
+          borderRadius: 4,
+          display: "block",
+          height: 120,
+          mb: 2,
+          objectFit: "cover",
+          width: "100%",
+        }}
+      />
+    );
+  }
+
+  return <ProductArtwork label={product.name} />;
+}
+
 export default function CustomerDashboard({ user }) {
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState({});
@@ -241,7 +265,7 @@ export default function CustomerDashboard({ user }) {
                   Our Menu
                 </Typography>
                 <Typography sx={{ color: "text.secondary" }}>
-                  Products are loaded from `/api/products` and available items only are shown to customers.
+                  Choose from today&apos;s freshly prepared sandwiches and wraps.
                 </Typography>
               </Box>
 
@@ -255,7 +279,7 @@ export default function CustomerDashboard({ user }) {
               ) : null}
 
               {!isLoading && products.length === 0 ? (
-                <Alert severity="info">No products are available yet. Seed products next.</Alert>
+                <Alert severity="info">No menu items are available right now. Please check back soon.</Alert>
               ) : null}
 
               <Grid container spacing={2}>
@@ -274,7 +298,7 @@ export default function CustomerDashboard({ user }) {
                         }}
                       >
                         <CardContent sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-                          <ProductArtwork label={product.name} />
+                          <ProductImage product={product} />
                           <Box>
                             <Typography sx={{ color: "primary.main", fontWeight: 800 }} variant="h6">
                               {product.name}
@@ -364,7 +388,7 @@ export default function CustomerDashboard({ user }) {
                   Your Cart
                 </Typography>
                 <Typography sx={{ color: "text.secondary" }}>
-                  Quantities update instantly and checkout posts the order to `/api/orders`.
+                  Review your selections, adjust quantities, and checkout when you&apos;re ready.
                 </Typography>
               </Box>
 
