@@ -74,6 +74,13 @@ const seededProducts = [
     name: "Chicken Caesar Wrap",
     price: 9.6,
   },
+  {
+    available: true,
+    description: "House special with roast chicken, cheddar, relish, leaves, and toasted sourdough.",
+    imageUrl: "/images/products/quickbites-signature-sandwich.png",
+    name: "QuickBites Signature Sandwich",
+    price: 10.2,
+  },
 ];
 
 const seededOrders = [
@@ -171,7 +178,7 @@ async function main() {
         role: seedUser.role,
       },
       {
-        new: true,
+        returnDocument: "after",
         setDefaultsOnInsert: true,
         upsert: true,
       }
@@ -187,7 +194,7 @@ async function main() {
       { name: seedProduct.name },
       seedProduct,
       {
-        new: true,
+        returnDocument: "after",
         setDefaultsOnInsert: true,
         upsert: true,
       }

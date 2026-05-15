@@ -1,61 +1,133 @@
-# Wireframes
+# QuickBites Sandwich Ordering App
 
-## Index / Home
+QuickBites is a full stack ordering application built with Next.js, React, NextAuth, MongoDB, and Mongoose. The app lets customers register, log in, browse products from the database, add items to a cart, and place an order. A manager can log in separately and view all orders, total orders, total revenue, average order value, and update order statuses.
+
+The project was built for the Web Software Engineering CA. I kept the app focused on the main customer and manager flows from the brief.
+
+## Main Features
+
+- Customer registration and login
+- Separate customer and manager dashboards
+- Products loaded from MongoDB
+- Cart with quantity controls, order review, and checkout total
+- Recent orders shown to the customer after checkout
+- Manager order table with total orders and total revenue
+- Manager status updates for placed, preparing, delivered, and cancelled orders
+- Playwright browser tests stored in the `test/` folder
+
+## Screenshots
+
+### Customer Dashboard
+
 ![Customer Dashboard](screenshots/customer-dashboard.png)
 
-## Login
+### Customer Search
+
 ![Customer Dashboard Filter](screenshots/customer-dashboard-filter.png)
 
-## Register
+### Recent Orders
+
 ![Customer Recent Orders](screenshots/customer-dashboard-recent-orders.png)
 
-## Customer Product Card
+### Customer Product Card
+
 ![Customer Product Card](screenshots/customer-dashboard-card.png)
 
-## Manager Dashboard
+### Manager Dashboard
+
 ![Manager Dashboard](screenshots/manager-dashboard.png)
 
-## Manager Status Update
+### Manager Status Update
+
 ![Manager Status Update](screenshots/manager-dashboard-status-update.png)
 
-## Backend
+## Design Files
 
-Authentication follows the NextAuth.js App Router pattern, aligned with the design files.
+The HTML wireframes are in the `wireframes/` folder:
 
-Additional flow documentation:
+- `wireframes/index.html`
+- `wireframes/01-login.html`
+- `wireframes/02-register.html`
+- `wireframes/03-customer-dashboard.html`
+- `wireframes/04-manager-dashboard.html`
+
+There is also a short flow document here:
 
 - [End-to-End Flows](docs/end-to-end-flows.md)
 
-### Setup
+## Setup
 
-1. Copy `.env.example` to `.env`
-2. Set `MONGO_URI` and `AUTH_SECRET`
-3. Install dependencies
-4. Seed demo data
-5. Start Next.js
+Create a `.env` file from the example file and set the values:
+
+```bash
+cp .env.example .env
+```
+
+The local values used for development are:
+
+```bash
+MONGO_URI=mongodb://127.0.0.1:27017/quickbites
+AUTH_SECRET=<auth-secret>
+```
+
+Install the dependencies:
 
 ```bash
 npm install
+```
+
+Start MongoDB. The easiest way is with Docker:
+
+```bash
+docker compose up -d mongo
+```
+
+Seed the database:
+
+```bash
 npm run seed
+```
+
+Start the app:
+
+```bash
 npm run dev
 ```
 
-Full wipe plus reseed:
+The app runs at:
+
+```text
+http://localhost:3000
+```
+
+## Seed Data
+
+The seed script creates the demo users, demo orders, and **5 products** required for the customer product list.
+
+Products created by `npm run seed`:
+
+- Club Sandwich
+- Cheese Sandwich
+- Tuna Sandwich
+- Chicken Caesar Wrap
+- QuickBites Signature Sandwich
+
+Demo logins:
+
+- Manager: `manager@quickbites.com` / `manager123`
+- Customer: `customer@quickbites.com` / `customer123`
+- Customer: `nara@quickbites.com` / `customer123`
+- Customer: `mike@quickbites.com` / `customer123`
+
+To fully clear and recreate the demo database:
 
 ```bash
 npm run seed -- --reset
 ```
 
-If you want to seed from the running Docker app container instead of the host:
+## Docker
 
-```bash
-docker compose exec app npm run seed
-docker compose exec app npm run seed -- --reset
-```
-
-### Docker
-
-Run the production-like app and MongoDB with Docker Compose:
+To run the production-style app and MongoDB together:
 
 ```bash
 docker compose up --build
@@ -66,53 +138,79 @@ Services:
 - Next.js app: `http://localhost:3000`
 - MongoDB: `mongodb://localhost:27017/quickbites`
 
-For the development server inside Docker:
+To run the development server inside Docker:
 
 ```bash
 docker compose --profile dev up --build app-dev mongo
 ```
 
-Dev service:
+The Docker development app runs at:
 
-- Next.js dev app: `http://localhost:3001`
+```text
+http://localhost:3001
+```
 
-### Auth Files
+## Testing
 
-- `auth.config.js`
-- `auth.js`
-- `middleware.js`
-- `app/api/auth/[...nextauth]/route.js`
+The CA brief asks for code-level tests that can run in the browser as a Node package. I used Playwright for this and placed the tests inside the `test/` folder.
 
-### API Routes
+Playwright opens the app in a real browser and checks the main user journeys. Before the tests run, the setup script resets the MongoDB demo data so each test starts with the same users, products, and orders.
+
+Test files:
+
+- `test/auth.spec.js`
+- `test/customer.spec.js`
+- `test/manager.spec.js`
+
+What the tests check:
+
+- `auth.spec.js` checks that a new customer can register and then log in.
+- `customer.spec.js` checks menu search, cart quantity changes, checkout, and recent orders.
+- `manager.spec.js` checks the manager dashboard totals and order status updates.
+
+Install the Playwright browser once:
+
+```bash
+npm run test:e2e:install
+```
+
+For local testing, MongoDB is started as a Docker container:
+
+```bash
+docker compose up -d mongo
+```
+
+Then run the Playwright tests:
+
+```bash
+npm run test:e2e
+```
+
+The Playwright config starts the Next.js app automatically if it is not already running on `http://127.0.0.1:3000`.
+
+Useful testing commands:
+
+```bash
+npm run test:e2e:prepare
+npm run test:e2e:headed
+```
+
+## Main Routes
+
+Pages:
+
+- `/login`
+- `/register`
+- `/dashboard`
+- `/manager`
+
+API routes:
 
 - `POST /api/auth/register`
 - `GET /api/products`
 - `GET /api/orders`
 - `POST /api/orders`
 - `GET /api/manager/orders`
+- `PATCH /api/manager/orders/:orderId`
 
-### Quick API Test Flow
-
-Register a customer:
-
-```bash
-curl -X POST http://localhost:3000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Aidan Example","email":"aidan@example.com","password":"secret123"}'
-```
-
-Protected routes use the standard NextAuth credentials session flow, so after registration either:
-
-- sign in from the UI, or
-- test via NextAuth's credentials endpoints and session cookies
-
-### Seeded Demo Credentials
-
-- Manager: `manager@quickbites.com` / `manager123`
-- Customer: `customer@quickbites.com` / `customer123`
-- Extra customers for manager demo rows: `nara@quickbites.com` / `customer123`, `mike@quickbites.com` / `customer123`
-
-Seed modes:
-
-- `npm run seed`: safe refresh of seeded users/products and fresh seeded orders for demo customers
-- `npm run seed -- --reset`: deletes all users, products, and orders, then recreates the demo dataset
+Authentication is handled with NextAuth credentials login. Route protection is handled in `middleware.js`, so customers and managers are sent to the correct dashboard after login.

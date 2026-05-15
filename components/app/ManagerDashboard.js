@@ -327,6 +327,9 @@ export default function ManagerDashboard({ user }) {
                         <FormControl size="small" sx={{ minWidth: 140 }}>
                           <Select
                             disabled={updatingOrderId === order._id}
+                            inputProps={{
+                              "aria-label": `Status for order ${String(order._id).slice(-5)}`,
+                            }}
                             onChange={(event) => handleStatusChange(order._id, event.target.value)}
                             value={order.status}
                           >
