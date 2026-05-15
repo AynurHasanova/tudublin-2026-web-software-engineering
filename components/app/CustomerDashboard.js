@@ -3,6 +3,7 @@
 import { useDeferredValue, useEffect, useState } from "react";
 
 import AddRounded from "@mui/icons-material/AddRounded";
+import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import DeleteSweepRounded from "@mui/icons-material/DeleteSweepRounded";
 import RemoveRounded from "@mui/icons-material/RemoveRounded";
 import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
@@ -281,6 +282,14 @@ export default function CustomerDashboard({ user }) {
     setCart({});
   }
 
+  function removeItem(productId) {
+    setFeedback((current) => (current.severity === "success" ? { ...current, message: "" } : current));
+    setCart((previous) => {
+      const { [productId]: _removed, ...rest } = previous;
+      return rest;
+    });
+  }
+
   async function handleCheckout() {
     setFeedback({ message: "", severity: "success" });
     setIsSubmitting(true);
@@ -362,6 +371,7 @@ export default function CustomerDashboard({ user }) {
               <Stack direction={{ md: "row", xs: "column" }} spacing={1.5}>
                 <TextField
                   fullWidth
+                  inputProps={{ "aria-label": "Search menu" }}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Search sandwiches or wraps"
                   slotProps={{
@@ -519,21 +529,62 @@ export default function CustomerDashboard({ user }) {
               ) : (
                 <Stack divider={<Divider flexItem />} spacing={0.5}>
                   {cartItems.map((item) => (
-                    <Stack
-                      direction="row"
-                      key={item._id}
-                      spacing={1}
-                      sx={{ alignItems: "center", justifyContent: "space-between", py: 1 }}
-                    >
-                      <Box>
-                        <Typography sx={{ fontWeight: 800 }}>{item.name}</Typography>
-                        <Typography sx={{ color: "text.secondary", fontSize: "0.88rem" }}>
-                          {item.quantity} x {formatCurrency(item.price)}
+                    <Stack key={item._id} spacing={1} sx={{ py: 1 }}>
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{ alignItems: "center", justifyContent: "space-between" }}
+                      >
+                        <Box>
+                          <Typography sx={{ fontWeight: 800 }}>{item.name}</Typography>
+                          <Typography sx={{ color: "text.secondary", fontSize: "0.88rem" }}>
+                            {item.quantity} x {formatCurrency(item.price)}
+                          </Typography>
+                        </Box>
+                        <Typography sx={{ fontWeight: 800 }}>
+                          {formatCurrency(item.subtotal)}
                         </Typography>
-                      </Box>
-                      <Typography sx={{ fontWeight: 800 }}>
-                        {formatCurrency(item.subtotal)}
-                      </Typography>
+                      </Stack>
+                      <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
+                        <IconButton
+                          aria-label={`Decrease ${item.name} quantity in cart`}
+                          onClick={() => updateQty(item._id, -1)}
+                          size="small"
+                          sx={{ border: "1px solid rgba(31, 57, 47, 0.14)" }}
+                        >
+                          <RemoveRounded fontSize="small" />
+                        </IconButton>
+                        <Box
+                          sx={{
+                            border: "1px solid rgba(31, 57, 47, 0.12)",
+                            borderRadius: 999,
+                            minWidth: 40,
+                            px: 1.5,
+                            py: 0.5,
+                            textAlign: "center",
+                          }}
+                        >
+                          <Typography sx={{ fontWeight: 800 }}>{item.quantity}</Typography>
+                        </Box>
+                        <IconButton
+                          aria-label={`Increase ${item.name} quantity in cart`}
+                          onClick={() => updateQty(item._id, 1)}
+                          size="small"
+                          sx={{ border: "1px solid rgba(31, 57, 47, 0.14)" }}
+                        >
+                          <AddRounded fontSize="small" />
+                        </IconButton>
+                        <Button
+                          aria-label={`Remove ${item.name} from cart`}
+                          onClick={() => removeItem(item._id)}
+                          size="small"
+                          startIcon={<DeleteOutlineRounded />}
+                          sx={{ ml: "auto" }}
+                          variant="text"
+                        >
+                          Remove
+                        </Button>
+                      </Stack>
                     </Stack>
                   ))}
                 </Stack>
